@@ -1,5 +1,6 @@
 package il.ac.tau.cs.software1.starfleet.controller;
 
+import il.ac.tau.cs.software1.starfleet.StarfleetReport;
 import il.ac.tau.cs.software1.starfleet.model.*;
 import il.ac.tau.cs.software1.starfleet.view.*;
 import java.util.List;
@@ -20,8 +21,10 @@ public class StarfleetController {
 		this.fleet = fleet;
 		this.view = view;
 		fleet.addListener(() -> refresh());
-	
-		// TODO (Question 14): set the three callbacks of the view
+
+		view.setCommissionCallback((form) -> commission(form));
+		view.setDecommissionCallback((ship) -> decommission(ship));
+		view.setReportCallback(() -> report());
 		refresh();
 	}
 
@@ -37,16 +40,29 @@ public class StarfleetController {
 
 	// The user filled the "Commission Ship" form
 	public void commission(ShipForm form) {
-		// TODO (Question 14): implement
+		if (form.name.isEmpty()) {
+			view.showError("A ship must have a name");
+			return;
+		}
+		Spaceship newShip = ShipFactory.create(form);
+		boolean added = fleet.add(newShip);
+		if (!added){
+			view.showError("The fleet already has a ship named " + form.name);
+		}
 	}
 
 	// The user asked to decommission the given ship (null if no ship was selected)
 	public void decommission(Spaceship ship) {
-		// TODO (Question 14): implement
+		if (ship == null) {
+			view.showError("No ship is selected");
+			return;
+		}
+		fleet.remove(ship);
 	}
 
 	// The user asked for the official fleet report
 	public void report() {
-		// TODO (Question 14): implement
+		String report = StarfleetReport.create(fleet.getShips());
+		view.showReport(report);
 	}
 }
