@@ -127,7 +127,7 @@ public class StarfleetManager {
 				}
 			}
 		}
-		return sumOfAges / numberOfOfficers;
+		return (float) sumOfAges / numberOfOfficers;
 	}
 
 	/*
