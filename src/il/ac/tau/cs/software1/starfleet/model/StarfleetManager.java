@@ -1,7 +1,12 @@
 package il.ac.tau.cs.software1.starfleet.model;
 
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -9,22 +14,47 @@ import java.util.Set;
 
 public class StarfleetManager {
 
+
+	private static class FirePowerComparator implements Comparator<Spaceship> {
+		@Override
+		public int compare(Spaceship a, Spaceship b) {
+			int result = Integer.compare(b.getFirePower(), a.getFirePower());
+			if (result != 0) {
+				return result;
+			}
+			result = Integer.compare(b.getCommissionYear(), a.getCommissionYear());
+			if (result != 0) {
+				return result;
+			}
+			return a.getName().compareTo(b.getName());
+		}
+	}
+	
 	/**
 	 * Returns a list containing string representation of all fleet ships, sorted in descending order by
 	 * fire power, and then in descending order by commission year, and finally in ascending order by
 	 * name
 	 */
 	public static List<String> getShipDescriptionsSortedByFirePowerAndCommissionYear (Collection<Spaceship> fleet) {
-		// TODO (Question 4): implement
-		return null;
+		List<Spaceship> ships = new ArrayList<>(fleet);
+		Collections.sort(ships, new FirePowerComparator());
+		List<String> descriptions = new ArrayList<>();
+		for (Spaceship ship : ships) {
+			descriptions.add(ship.toString());
+		}
+		return descriptions;
 	}
 
 	/**
 	 * Returns a map containing ship type names as keys (the class name) and the number of instances created for each type as values
 	 */
 	public static Map<String, Integer> getInstanceNumberPerClass(Collection<Spaceship> fleet) {
-		// TODO (Question 5): implement
-		return null;
+		Map<String, Integer> counts = new HashMap<>();
+		for (Spaceship ship : fleet) {
+			String className = ship.getClass().getSimpleName();
+			counts.put(className, counts.getOrDefault(className, 0) + 1);
+		}
+		return counts;
 
 	}
 
@@ -33,8 +63,11 @@ public class StarfleetManager {
 	 * Returns the total annual maintenance cost of the fleet (which is the sum of maintenance costs of all the fleet's ships)
 	 */
 	public static int getTotalMaintenanceCost (Collection<Spaceship> fleet) {
-		// TODO (Question 6): implement
-		return 0;
+		int sum = 0;
+		for (Spaceship ship : fleet) {
+			sum += ship.getAnnualMaintenanceCost();
+		}
+		return sum;
 
 	}
 
@@ -43,9 +76,16 @@ public class StarfleetManager {
 	 * Returns a set containing the names of all the fleet's weapons installed on any ship
 	 */
 	public static Set<String> getFleetWeaponNames(Collection<Spaceship> fleet) {
-		// TODO (Question 7): implement
-		return null;
-
+		Set<String> result = new HashSet<>();
+		for (Spaceship ship : fleet) {
+			if (ship instanceof myAbstractBattleship) {
+				List<Weapon> weapons = ((myAbstractBattleship) ship).getWeapon();
+				for (Weapon weapon : weapons) {
+					result.add(weapon.getName());
+				}
+			}
+		}	
+		return result;
 	}
 
 	/*
