@@ -29,6 +29,17 @@ public class StarfleetManager {
 			return a.getName().compareTo(b.getName());
 		}
 	}
+
+	private static class RankPopularityComparator implements Comparator<Map.Entry<OfficerRank, Integer>> {
+	@Override
+	public int compare(Map.Entry<OfficerRank, Integer> a, Map.Entry<OfficerRank, Integer> b) {
+		int result = Integer.compare(a.getValue(), b.getValue());
+		if (result != 0) {
+			return result;
+		}
+		return a.getKey().compareTo(b.getKey());
+	}
+}
 	
 	/**
 	 * Returns a list containing string representation of all fleet ships, sorted in descending order by
@@ -124,8 +135,25 @@ public class StarfleetManager {
 	 * Ships that have no officers are ignored.
 	 */
 	public static Map<Officer, Spaceship> getHighestRankingOfficerPerShip(Collection<Spaceship> fleet) {
-		// TODO (Question 8): implement
-		return null;
+		Map<Officer, Spaceship> result = new HashMap<>();
+		for (Spaceship ship : fleet) {
+			Officer highest = null;
+			for (CrewMember member : ship.getCrewMembers()) {
+				if (member instanceof Officer) {
+					if (highest == null) {highest = (Officer)member;}
+					else {
+						if (((Officer) member).getRank().compareTo(highest.getRank()) > 0){
+						highest = (Officer) member;
+					} 
+					}
+				}
+			}
+			if (highest != null) {
+				result.put(highest, ship);
+			}
+			
+		}
+		return result;
 
 	}
 
@@ -136,8 +164,19 @@ public class StarfleetManager {
 	 * number of occurrences are sorted ascendingly by rank. Ranks that no officer has are not included.
 	 */
 	public static List<Map.Entry<OfficerRank, Integer>> getOfficerRanksSortedByPopularity(Collection<Spaceship> fleet) {
-		// TODO (Question 9): implement
-		return null;
-	}
+		Map<OfficerRank, Integer> counts = new HashMap<>();
+		for (Spaceship ship : fleet) {
+			for (CrewMember member : ship.getCrewMembers()) {
+				if (member instanceof Officer) {
+					OfficerRank rank = ((Officer) member).getRank();
+					counts.put(rank, counts.getOrDefault(rank, 0) + 1);
+				}
+			}
+		}
+
+		List<Map.Entry<OfficerRank, Integer>> entries = new ArrayList<>(counts.entrySet());
+		Collections.sort(entries, new RankPopularityComparator());
+		return entries;
+		}
 
 }
